@@ -193,7 +193,7 @@ const REACTIONS={ halved: drawHalved, pinnedDead:(c,f,col,skin)=>drawPinned(c,f,
 //                  bounce ({height, frames}: tosses the held victim up), keepY (victim falls from where he was hit)
 // finisher flags: noPull (victim stays where he is when caught — ranged/magic finishers)
 const FINISHERS={
-  dickPunch:{ name:'DICK PUNCH', sound:'thud', grabRange:150, holdDist:60, end:120, whiffRecovery:16,
+  dickPunch:{ name:'MOBBING', sound:'thud', grabRange:150, holdDist:60, end:120, whiffRecovery:16,
     steps:[
       {f:0,  pose:'flurryPunch'},
       {f:6,  pose:'flurryPunch', dmg:2},
