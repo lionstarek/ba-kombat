@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; background:#000; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-  #wrap { position:fixed; inset:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); display:flex; align-items:center; justify-content:center; background:#000; }
+  #wrap { position:fixed; left:0; top:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#000; }
   canvas { display:block; border-radius:10px; touch-action:none; }
   #rotate { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#000; color:#e8c84a; text-align:center; z-index:30; flex-direction:column; gap:14px; padding:24px; font-family:Impact,sans-serif; }
   #rotate .ic { font-size:54px; animation:rot 1.6s ease-in-out infinite; } #rotate .t { font-size:22px; letter-spacing:1px; }
@@ -33,12 +33,15 @@ const W=960,H=540;
 const HEADLESS=!!window.BAQ_HEADLESS;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let VW=960, OX=0;   // VW = real canvas width (fills wide phones), OX = offset that centers 960-wide screens
-function resize(){ const ww=innerWidth,wh=innerHeight;
+function resize(){ const vv=window.visualViewport, ww=vv?vv.width:innerWidth, wh=vv?vv.height:innerHeight;
+  const wrap=document.getElementById('wrap'); if(vv){ wrap.style.left=vv.offsetLeft+'px'; wrap.style.top=vv.offsetTop+'px'; wrap.style.width=ww+'px'; wrap.style.height=wh+'px'; }
   VW=wh>ww?960:Math.round(Math.max(960,Math.min(1320,H*ww/wh))); OX=(VW-W)/2;
   if(cv.width!==VW){ cv.width=VW; cv.height=H; }
   const s=Math.min(ww/VW,wh/H); cv.style.width=(VW*s)+'px'; cv.style.height=(H*s)+'px';
   document.getElementById('rotate').style.display=(wh>ww&&ww<560)?'flex':'none'; }
-addEventListener('resize',resize); addEventListener('orientationchange',resize); resize();
+addEventListener('resize',resize); addEventListener('orientationchange',()=>{ resize(); setTimeout(resize,250); setTimeout(resize,700); });
+if(window.visualViewport){ visualViewport.addEventListener('resize',resize); visualViewport.addEventListener('scroll',resize); }
+resize(); setTimeout(resize,300);
 
 /* ---------- utils ---------- */
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1047,6 +1050,7 @@ function drawExploreHUD(){ const c=ctx;
   // buttons
   button(VW-104,H-66,92,54,'TORBA',()=>{ OVER='inv'; SFX.sel(); },{size:18,sub:G.inv.length+'/32',subSize:10});
   button(VW-204,H-66,92,54,'ZADANIA',()=>{ OVER='quests'; SFX.sel(); },{size:17});
+  button(VW-284,H-66,72,54,'II',()=>{ OVER='pause'; SFX.sel(); },{size:22});
   if(EX.near){ button(VW-220,H-140,208,60,EX.near.label,()=>interact(EX.near),{on:true,size:24,glow:true}); }
   // joystick
   if(STICK.active){ c.globalAlpha=0.5; c.beginPath(); c.arc(STICK.ox,STICK.oy,70,0,7); c.fillStyle='rgba(20,20,20,0.5)'; c.fill(); c.strokeStyle='rgba(255,255,255,0.5)'; c.lineWidth=3; c.stroke();
@@ -1362,7 +1366,7 @@ function startTurn(){
 function doGarda(u){ useSkill(u,'garda',u); u.meter=Math.min(100,u.meter+3); u.mp=Math.min(u.maxmp,u.mp+Math.ceil(u.maxmp*0.08)); }
 function checkEnd(){ if(!alive('e').length){ battleWin(); return true; } if(!alive('h').length){ battleLose(); return true; } return false; }
 function battleStep(){
-  if(!B) return;
+  if(!B||B.paused) return;
   const sp=B.spd;
   for(let n=0;n<sp;n++){
     if(B.shake>0) B.shake--; if(B.flash>0) B.flash--; if(B.photo>0) B.photo--;
@@ -1550,6 +1554,11 @@ function drawBattle(){ const c=ctx;
   if(B.phase==='intro'){ bigText(B.boss?B.boss.name.toUpperCase():'WALKA!',H/2-40,B.boss?44:64,-0.03,true); }
   drawBattlePanel();
   if(B.phase==='over') drawBattleOver();
+  if(B.phase!=='over') button(8-OX,6,58,40,'II',()=>{ B.paused=true; SFX.sel(); },{size:20});
+  if(B.paused){ c.fillStyle='rgba(4,5,8,0.8)'; c.fillRect(-OX,0,VW,H); UI.btns=UI.btns.filter(()=>false); bigText('PAUZA',170,60,-0.02);
+    button(W/2-140,240,280,58,'WZNÓW',()=>{ B.paused=false; SFX.sel(); },{on:true,size:24});
+    button(W/2-140,310,280,50,MUTE?'DŹWIĘK: WYŁ.':'DŹWIĘK: WŁ.',()=>{ MUTE=!MUTE; },{size:18});
+    stxt('W trakcie walki nie da się zapisać — zapis jest po walce.',W/2,390,13,'#999','center'); }
 }
 function fitTxt(s,x,y,w,size,col){ ctx.font='900 '+size+'px '+FONT; while(ctx.measureText(s).width>w&&size>9){ size--; ctx.font='900 '+size+'px '+FONT; } txt(s,x,y,size,col,'center'); }
 function skillBtn(x,y,w,h,skId,u,label){ const sk=SK[skId]; const ok=canUse(u,skId)||skId==='garda'; const cd=u.cds[skId]||0;
@@ -1743,6 +1752,7 @@ function drawTitle(){ const c=ctx; const g=c.createLinearGradient(0,0,0,H); g.ad
   PARTY_ORDER.forEach((id,i)=>{ const x=250+i*115; c.fillStyle='rgba(0,0,0,0.4)'; c.beginPath(); c.ellipse(x,404,34,8,0,0,7); c.fill();
     drawHuman(c,x,400,0.62,1,HERO_DEF[id].look,{t:FRAME+i*20,guard:true,horn:id==='jowita'}); stxt(HERO_DEF[id].name,x,420,12,HERO_DEF[id].col,'center'); stxt(HERO_DEF[id].cls,x,434,10,'#aaa','center'); });
   const sv=hasSave();
+  if(anySlot()) button(W/2-90,8,180,36,'WCZYTAJ ZAPIS',()=>{ SLOTMODE='load'; OVER='slots'; SFX.sel(); },{size:15});
   if(sv) button(W/2-230,456,220,62,'KONTYNUUJ',()=>{ if(loadGame()){ SCREEN='explore'; enterMap(G.map,G.x,G.y); } },{on:true,size:24});
   button(sv?W/2+10:W/2-110,456,220,62,'NOWA GRA',()=>{ if(sv&&!TITLE_CONFIRM){ TITLE_CONFIRM=1; return; } newGame(); SCREEN='explore'; enterMap('biuro'); startIntro(); },{size:TITLE_CONFIRM?16:24,sub:TITLE_CONFIRM?'stuknij jeszcze raz (kasuje zapis)':null});
 }
@@ -1754,6 +1764,35 @@ function drawActDone(){ const c=ctx; c.fillStyle='rgba(0,0,0,0.85)'; c.fillRect(
 
 function startIntro(){ queueDialog(DLG_TEXT.intro,()=>{ G.introDone=true; G.q.q1=1; toast('NOWE ZADANIE: Upiór z drukarki (open space, wyjście na wschód)','#ffd24a',240); saveGame(); }); }
 
+/* ---------- PAUZA i SLOTY ZAPISU ---------- */
+let SLOTMODE='save';
+const slotKey=n=>n===0?SAVE_KEY:SAVE_KEY+'_slot'+n;
+function slotInfo(n){ try{ const s=localStorage.getItem(slotKey(n)); if(!s) return null; const g=JSON.parse(s);
+    const lv=PARTY_ORDER.reduce((a,id)=>a+g.party[id].lvl,0)/5; const done=Object.values(g.q).filter(v=>v===2).length;
+    return {map:MAPS[g.map]?MAPS[g.map].name:g.map,lv:lv.toFixed(1),done,gold:g.gold,when:g.savedAt?new Date(g.savedAt):null}; }catch(e){ return null; } }
+function saveSlot(n){ try{ G.itemId=ITEM_ID; G.savedAt=Date.now(); localStorage.setItem(slotKey(n),JSON.stringify(G)); toast(n===0?'Autozapis':'Zapisano w slocie '+n,'#7dffb0',140); SFX.pick(); return true; }catch(e){ toast('Nie udało się zapisać','#f88',140); return false; } }
+function loadSlot(n){ try{ const s=localStorage.getItem(slotKey(n)); if(!s) return false; G=JSON.parse(s); ITEM_ID=G.itemId||1000; B=null; OVER=null; DLG=null; DLGQ.length=0; SCREEN='explore'; enterMap(G.map,G.x,G.y); toast('Wczytano grę','#7dffb0',140); return true; }catch(e){ return false; } }
+function anySlot(){ for(const n of [0,1,2,3]) if(slotInfo(n)) return true; return false; }
+function fmtWhen(d){ if(!d) return ''; const p=x=>String(x).padStart(2,'0'); return p(d.getDate())+'.'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function drawPause(){ const c=ctx; c.fillStyle='rgba(4,5,8,0.85)'; c.fillRect(-OX,0,VW,H); panel(300,60,360,420,0.97);
+  bigText('PAUZA',105,52,-0.02);
+  button(340,150,280,54,'WZNÓW',()=>{ OVER=null; SFX.sel(); },{on:true,size:22});
+  button(340,214,280,50,'ZAPISZ GRĘ',()=>{ SLOTMODE='save'; OVER='slots'; SFX.sel(); },{size:19});
+  button(340,272,280,50,'WCZYTAJ GRĘ',()=>{ SLOTMODE='load'; OVER='slots'; SFX.sel(); },{size:19});
+  button(340,330,136,46,'ZADANIA',()=>{ OVER='quests'; SFX.sel(); },{size:16});
+  button(484,330,136,46,MUTE?'DŹWIĘK: WYŁ.':'DŹWIĘK: WŁ.',()=>{ MUTE=!MUTE; SFX.sel(); },{size:14});
+  button(340,388,280,46,'MENU GŁÓWNE',()=>{ saveGame(); OVER=null; SCREEN='title'; TITLE_CONFIRM=0; SFX.sel(); },{size:17});
+  stxt('Autozapis działa przy zmianie mapy, po walce i przy ekspresie.',W/2,456,11,'#888','center'); }
+function drawSlots(){ const c=ctx; c.fillStyle='rgba(4,5,8,0.9)'; c.fillRect(-OX,0,VW,H); panel(220,40,520,460,0.97);
+  txt(SLOTMODE==='save'?'ZAPISZ GRĘ':'WCZYTAJ GRĘ',W/2,74,26,'#ffd24a','center');
+  button(690,48,44,36,'✕',()=>{ OVER=SCREEN==='title'?null:'pause'; SFX.sel(); },{size:18});
+  const list=SLOTMODE==='save'?[1,2,3]:[0,1,2,3];
+  list.forEach((n,i)=>{ const y=106+i*86, inf=slotInfo(n); const name=n===0?'AUTOZAPIS':'SLOT '+n;
+    const sub=inf?(inf.map+' • śr. poz. '+inf.lv+' • zadania '+inf.done+'/6 • '+inf.gold+' zł'+(inf.when?' • '+fmtWhen(inf.when):'')):'pusty';
+    const dis=SLOTMODE==='load'&&!inf;
+    button(250,y,460,74,name,()=>{ if(SLOTMODE==='save'){ if(saveSlot(n)) OVER='pause'; } else loadSlot(n); },{disabled:dis,size:20,sub,subSize:12,on:false}); });
+  if(SLOTMODE==='save') stxt('Zapis nadpisuje wybrany slot.',W/2,480,12,'#888','center'); else stxt('Zapisy są w tej przeglądarce na tym telefonie.',W/2,480,12,'#888','center'); }
+
 /* ================= PĘTLA GŁÓWNA ================= */
 function step(){ FRAME++;
   if(SCREEN==='explore'){ allowStick=!OVER&&!DLG; exploreStep(); }
@@ -1762,21 +1801,23 @@ function step(){ FRAME++;
 }
 function centered(fn){ ctx.save(); ctx.translate(OX,0); UI.ox=OX; fn(); ctx.restore(); UI.ox=0; }
 function render(){ UI.btns=[]; UI.ox=0; ctx.setTransform(1,0,0,1,0,0);
-  if(SCREEN==='title') centered(drawTitle);
-  else if(SCREEN==='explore'||SCREEN==='actdone'){ drawExplore(); centered(()=>{ if(OVER==='inv') drawInventory(); else if(OVER==='shop') drawShop(); else if(OVER==='wp') drawWaypoints(); else if(OVER==='quests') drawQuests(); if(SCREEN==='actdone') drawActDone(); }); }
+  if(SCREEN==='title') centered(()=>{ drawTitle(); if(OVER==='slots') drawSlots(); });
+  else if(SCREEN==='explore'||SCREEN==='actdone'){ drawExplore(); centered(()=>{ if(OVER==='inv') drawInventory(); else if(OVER==='shop') drawShop(); else if(OVER==='wp') drawWaypoints(); else if(OVER==='quests') drawQuests(); else if(OVER==='pause') drawPause(); else if(OVER==='slots') drawSlots(); if(SCREEN==='actdone') drawActDone(); }); }
   else if(SCREEN==='battle'&&B&&B.units) centered(drawBattle);
   centered(()=>{ drawToasts(); if(DLG) drawDialog(); });
   drawCRT(); }
 onFreeTap=p=>{ if(DLG) return; if(SCREEN==='explore'&&!OVER) exploreTap(p); };
 onKey=k=>{ if(DLG){ if(k==='enter'||k===' '||k==='e') dlgNext(); return; }
   if(SCREEN==='title'&&(k==='enter'||k===' ')){ if(hasSave()&&loadGame()){ SCREEN='explore'; enterMap(G.map,G.x,G.y); } else { newGame(); SCREEN='explore'; enterMap('biuro'); startIntro(); } return; }
-  if(SCREEN==='battle'){ battleKey(k); return; }
-  if(SCREEN==='explore'){ if(k==='escape'){ OVER=null; INV.shop=false; return; }
+  if(SCREEN==='battle'){ if(k==='p'||k==='escape'){ if(B&&B.units) B.paused=!B.paused; return; } if(B&&B.paused) return; battleKey(k); return; }
+  if(SCREEN==='explore'){ if(k==='escape'||k==='p'){ OVER=OVER?null:'pause'; INV.shop=false; return; }
     if(OVER) return; if(k==='e'||k==='enter') interact(EX.near); if(k==='i') OVER='inv'; if(k==='j') OVER='quests'; } };
 if(!HEADLESS){ let acc=0,last=performance.now();
   function loop(now){ let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1; acc+=dt; let n=0;
     while(acc>=1/60&&n<5){ step(); acc-=1/60; n++; } render(); requestAnimationFrame(loop); }
   requestAnimationFrame(loop); }
+
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) return; if(SCREEN==='battle'&&B&&B.units&&B.phase!=='over') B.paused=true; else if(SCREEN==='explore'&&!OVER&&!DLG) OVER='pause'; saveGame(); });
 
 })();
 </script>
