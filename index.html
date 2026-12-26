@@ -223,18 +223,18 @@ const FINISHERS={
   // TIT SLAP (Jowita): grab → 3 low kicks to the groin → heavy punch knocks the victim back, bent (head toward her)
   //   → squat + step back → dunk-style parabolic leap (200%, head always up, body arched like a reversed C)
   //   → slams her chest onto his head → victim flattened.  2+3×3+6+17 = 34. Same flight + timing as FAT-A-LITY.
-  titSlap:{ name:'TIT SLAP', sound:'splat', grabRange:150, holdDist:62, end:158, whiffRecovery:16,
+  titSlap:{ name:'TIT SLAP', sound:'splat', grabRange:150, holdDist:62, end:158, whiffRecovery:16, unicorn:true,   // unicorn FX: horn, sparkles, hearts, rainbow trail, rainbow blast
     steps:[
       {f:0,  pose:'grabReach'},
-      {f:6,  pose:'grabHold', dmg:2, sparkY:-128, flash:3, shake:3},
-      {f:12, pose:'holdGroinKick', dmg:3, sparkY:-58, flash:4, shake:5, hitstop:2},
-      {f:20, pose:'holdGroinKick', dmg:3, sparkY:-58, flash:4, shake:5, hitstop:2},
-      {f:28, pose:'holdGroinKick', dmg:3, sparkY:-58, flash:4, shake:5, hitstop:2},
-      {f:38, pose:'heavyKnock', dmg:6, sparkY:-120, flash:6, shake:10, hitstop:4, push:160, victimPose:'bent'},
-      {f:48, pose:'squat', moveBack:50},
-      {f:58, pose:'dunkRise', sfx:'bigJump', jump:{height:264, frames:44, landBehind:52}},
+      {f:6,  pose:'grabHold', dmg:2, sparkY:-128, flash:3, shake:3, fx:'hornPop'},
+      {f:12, pose:'holdGroinKick', dmg:3, sparkY:-58, flash:4, flashColor:'255,170,235', shake:5, hitstop:2, fx:'sparkles'},
+      {f:20, pose:'holdGroinKick', dmg:3, sparkY:-58, flash:4, flashColor:'255,170,235', shake:5, hitstop:2, fx:'sparkles'},
+      {f:28, pose:'holdGroinKick', dmg:3, sparkY:-58, flash:4, flashColor:'255,170,235', shake:5, hitstop:2, fx:'sparkles'},
+      {f:38, pose:'heavyKnock', dmg:6, sparkY:-120, flash:6, flashColor:'255,150,230', shake:10, hitstop:4, push:160, victimPose:'bent', fx:'hearts'},
+      {f:48, pose:'squat', moveBack:50, fx:'glitterSwirl'},
+      {f:58, pose:'dunkRise', sfx:'bigJump', jump:{height:264, frames:44, landBehind:52}, fx:'rainbow'},
       {f:78, pose:'dunkArch'},
-      {f:102,pose:'dunkSlam', dmg:17, final:true, reaction:'flattened', noDrift:true, fx:['splat','pool'], sparkY:[-50,-75]},
+      {f:102,pose:'dunkSlam', dmg:17, final:true, reaction:'flattened', noDrift:true, flashColor:'255,160,235', fx:['splat','pool','unicornBlast'], sparkY:[-50,-75]},
       {f:136,pose:'dunkRecover'}
     ]},
   // FAT-A-LITY (Marcin, body slam) — was Jowita's first TIT SLAP draft: grab → 3 jabs → heavy punch knocks the victim far back, bent at the waist (head toward Jowita)
@@ -334,7 +334,7 @@ const CHARACTERS={
           shoes:'#121214', hairStyle:'short', width:1.18, height:1.06, stripes:null},
     finisher:'goodBoy' }
 };
-CHARACTERS.jowita={ name:'JOWITA', role:'TANK', roleColor:'#ffd48a',
+CHARACTERS.jowita={ name:'JOWITA', role:'UNICORN', roleColor:'#ff8ad8',
     stats:{power:0.90, health:1.20, speed:0.90},
     look:{shirt:'#17211a',shirt2:'#1a231c',pants:'#141416',skin:'#f0c9b0',hair:'#241a18',trim:'#3f7a48',
           shoes:'#111113', glasses:true, sweater:true, choker:true,
@@ -542,6 +542,7 @@ function finisherHit(a,d,s){
 
 /* ================= EFFECTS (finisher particles) ================= */
 const fx=[];
+const UNI_COLS=['#ff8ad8','#ffd84a','#8ae8ff','#c9a0ff','#ffffff','#9affb0'];
 function bloodBurst(x,y,n,dir,spd,up,spread){   // blood drops: dir = horizontal bias (-1..1), up = upward bias
   for(let k=0;k<n;k++){ const an=Math.atan2(-up,dir)+(Math.random()*2-1)*(spread||0.8), sp=(spd*(0.5+Math.random()*0.7))*S;
     fx.push({type:'blood',life:40+(Math.random()*20|0),t:0,x:x+(Math.random()*2-1)*4*S,y:y+(Math.random()*2-1)*4*S,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,r:(1.5+Math.random()*2.4)*S}); } }
@@ -562,6 +563,15 @@ function spawnFx(type,a,d){
     fx.push({type:'gash',life:90,t:0,victim:d,dir:-a.facing,H}); }
   if(type==='halfGore'){ for(let i=0;i<8;i++){ const y=d.y-(150-i*18)*S*H; bloodBurst(d.x,y,6,1,7,0.6,0.7); bloodBurst(d.x,y,6,-1,7,0.6,0.7); }
     fx.push({type:'halves',life:120,t:0,victim:d,H}); }
+  if(type==='sparkles'||type==='hornPop'||type==='unicornBlast'||type==='glitterSwirl'){   // unicorn magic (TIT SLAP)
+    const AH=(a.look&&a.look.height)||1;
+    const [cx,cy,n,sp]=type==='hornPop'?[a.x+a.facing*8*S,a.y-170*S*AH,14,4]:type==='sparkles'?[d.x,d.y-58*S*H,14,5]:type==='glitterSwirl'?[a.x,a.y-80*S*AH,26,3]:[d.x-a.facing*30*S,GROUND-30*S,60,10];
+    for(let k=0;k<n;k++){ const an=Math.random()*Math.PI*2, v=(0.4+Math.random())*sp*S; fx.push({type:'twinkle',life:30+(Math.random()*24|0),t:0,x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-(type==='unicornBlast'?3*S:1*S),
+      r:(2.5+Math.random()*3.5)*S,col:UNI_COLS[k%UNI_COLS.length],rot:Math.random()*3}); }
+    if(type==='unicornBlast'){ for(let k=0;k<10;k++){ fx.push({type:'heart',life:60+(Math.random()*30|0),t:0,x:d.x+(Math.random()-0.5)*160*S,y:GROUND-20*S,vx:(Math.random()-0.5)*1.5*S,vy:-(1.5+Math.random()*2)*S,r:(5+Math.random()*4)*S}); }
+      fx.push({type:'rainbowArc',life:80,t:0,x:d.x-a.facing*30*S}); } }
+  if(type==='hearts'){ const AH=(a.look&&a.look.height)||1; for(let k=0;k<9;k++) fx.push({type:'heart',life:50+(Math.random()*20|0),t:0,x:d.x+(Math.random()-0.5)*40*S,y:d.y-120*S*H,vx:(a.facing*0.5+(Math.random()-0.5))*2*S,vy:-(1+Math.random()*2.2)*S,r:(4+Math.random()*3)*S}); }
+  if(type==='rainbow') fx.push({type:'rainbow',life:60,t:0,att:a,pts:[]});
   if(type==='pool') fx.push({type:'pool',life:400,t:0,x:d.x+a.facing*20*S,victim:d});
   if(type==='soulSparks'){ for(let i=0;i<4;i++) fx.push({type:'soul',life:16+(Math.random()*8|0),t:0,
       x0:d.x+(Math.random()*2-1)*16*S, y0:d.y-(80+Math.random()*50)*S, x1:a.x+a.facing*6*S, y1:a.y-105*S, arc:(Math.random()*2-1)*30*S}); }
@@ -597,6 +607,9 @@ function updateEffects(){
       for(const side of [-1,1]){ const th=side*(fall*fall)*1.4+side*sep*0.06, Ls=95;
         const x=d.x+d.facing*W2*(side*(3+sep*10)+Ls*Math.sin(th))*S, y=d.y-Ls*Math.cos(th)*S*e.H;
         bloodBurst(x,y,2,d.facing*side*0.6,5,1.2,0.5); } }
+    if(e.type==='twinkle'){ e.x+=e.vx; e.y+=e.vy; e.vx*=0.95; e.vy=e.vy*0.95+0.05*S; e.rot+=0.2; }
+    if(e.type==='heart'){ e.x+=e.vx+Math.sin(e.t*0.15)*0.6; e.y+=e.vy; e.vy*=0.985; }
+    if(e.type==='rainbow'){ const A=e.att; if(e.t<48&&A.state==='special') e.pts.push([A.x-A.facing*6*S,A.y-95*S*((A.look&&A.look.height)||1)]); if(e.pts.length>26||e.t>=48) e.pts.shift(); }
     if(e.type==='drip'&&e.victim.state==='reaction'&&e.t%4===0) bloodBurst(e.victim.x+e.dir*4*S,GROUND-e.yOff*S,1,e.dir*0.3,1.5,0,1.2);
     if(e.type==='headPop'&&e.t<e.fly+20&&e.t%2===0){ const q=Math.min(1,e.t/e.fly), x=e.x0+(e.x1-e.x0)*q, y=e.y0+(e.y1-e.y0)*q-Math.sin(q*Math.PI)*30*S;
       bloodBurst(x,y+6*S,q<1?2:1,-e.spin*0.5,q<1?2:1.2,0.5,1); }
@@ -1203,6 +1216,16 @@ function drawLegionArmor(c,l,shoY,hipY,L){   // lorica segmentata + pteruges
   for(let x=-18;x<18;x+=6.5){ rr(c,x,hipY+12,5.5,18,2); c.fill(); c.stroke(); }
   c.restore();
 }
+function drawHorn(c,hx,headY,l,t){   // unicorn horn: spiral pastel cone on the forehead, twinkling tip
+  c.save(); c.translate(hx+5,headY-14); c.rotate(0.55); c.scale(l,l);
+  const g=c.createLinearGradient(0,0,0,-30); g.addColorStop(0,'#ffd84a'); g.addColorStop(0.5,'#ffb3ea'); g.addColorStop(1,'#ffffff');
+  c.fillStyle=EDGE; c.beginPath(); c.moveTo(-6.5,1.5); c.lineTo(0,-32); c.lineTo(6.5,1.5); c.closePath(); c.fill();
+  c.fillStyle=g; c.beginPath(); c.moveTo(-5,0); c.lineTo(0,-29); c.lineTo(5,0); c.closePath(); c.fill();
+  c.strokeStyle='rgba(200,90,170,0.7)'; c.lineWidth=1.3; for(let i=1;i<5;i++){ const y=-i*6, w=5*(1-i/5.5); c.beginPath(); c.moveTo(-w,y+2); c.lineTo(w,y-1); c.stroke(); }
+  const tw=0.6+0.4*Math.sin(t*0.6); c.fillStyle='rgba(255,255,255,'+tw+')'; c.shadowColor='#ff8ad8'; c.shadowBlur=12;
+  c.beginPath(); for(let j=0;j<8;j++){ const r=j%2?1.5:6*tw; c.lineTo(Math.cos(j*Math.PI/4)*r,-31+Math.sin(j*Math.PI/4)*r); } c.closePath(); c.fill();
+  c.restore();
+}
 function drawGalea(c,hx,headY,l){   // legionary helmet with red crest
   c.save(); c.globalAlpha=l;
   c.fillStyle='#c41e24'; c.strokeStyle='#6d0c10'; c.lineWidth=1.5; c.beginPath(); c.ellipse(hx-2,headY-21,15,7,0,Math.PI,2*Math.PI); c.fill(); c.stroke();
@@ -1470,6 +1493,7 @@ function drawFighter(f){
     for(const fx2 of [hx+8,hx+14]){ c.beginPath(); c.moveTo(fx2-2,headY+6); c.lineTo(fx2+2,headY+6); c.lineTo(fx2,headY+6+fl); c.closePath(); c.fill(); c.stroke(); } }
   if(L.glasses) drawGlasses(c,hx,headY);
   if(lg>0) drawGalea(c,hx,headY,lg);
+  if(f.state==='special'&&f.fin&&f.fin.unicorn&&f.spConnected&&f.spFrame>=6) drawHorn(c,hx,headY,Math.min(1,(f.spFrame-6)/8),f.spFrame);
   }
   if(f.state==='dizzy'){ for(let i=0;i<3;i++){ const an=f.bob*5+i*2.09, sx=hx+Math.cos(an)*20, sy=headY-24+Math.sin(an)*5;   // stars around the head
       c.save(); c.translate(sx,sy); c.rotate(an); c.fillStyle='#ffd84a'; c.strokeStyle='#5a4200'; c.lineWidth=1; c.beginPath();
@@ -1623,6 +1647,19 @@ function drawFx(){
       if(e.fixed){ ctx.save(); ctx.translate(tx+e.dir*6*S,ty); ctx.strokeStyle='rgba(230,240,255,0.8)'; ctx.lineWidth=1.5;   // cracks in the wall / vending machine
         for(let i=0;i<6;i++){ const an=i*1.05+0.3; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(an)*14*S,Math.sin(an)*14*S); ctx.lineTo(Math.cos(an+0.3)*22*S,Math.sin(an+0.3)*22*S); ctx.stroke(); }
         ctx.restore(); } }
+    if(e.type==='twinkle'){ const al=e.t>e.life-12?(e.life-e.t)/12:1; ctx.save(); ctx.globalAlpha=al; ctx.translate(e.x,e.y); ctx.rotate(e.rot); ctx.fillStyle=e.col;
+      ctx.shadowColor=e.col; ctx.shadowBlur=8; ctx.beginPath(); for(let j=0;j<8;j++){ const r=j%2?e.r*0.3:e.r; ctx.lineTo(Math.cos(j*Math.PI/4)*r,Math.sin(j*Math.PI/4)*r); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+    if(e.type==='heart'){ const al=e.t>e.life-15?(e.life-e.t)/15:1, r=e.r; ctx.save(); ctx.globalAlpha=al; ctx.translate(e.x,e.y); ctx.fillStyle='#ff5fa8'; ctx.strokeStyle='#fff'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(0,r*0.9); ctx.bezierCurveTo(-r*1.4,-r*0.1,-r*0.7,-r*1.1,0,-r*0.35); ctx.bezierCurveTo(r*0.7,-r*1.1,r*1.4,-r*0.1,0,r*0.9); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if(e.type==='rainbow'&&e.pts.length>1){ const RB=['#ff4d4d','#ff9a3a','#ffe14a','#5ee36a','#4fa8ff','#a46bff'];
+      ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+      for(let k=0;k<RB.length;k++){ ctx.strokeStyle=RB[k]; ctx.lineWidth=5*S*0.8; ctx.globalAlpha=0.8*Math.min(1,(60-e.t)/15);
+        ctx.beginPath(); e.pts.forEach(([x,y],i)=>{ const yy=y+(k-2.5)*5*S*0.8; i?ctx.lineTo(x,yy):ctx.moveTo(x,yy); }); ctx.stroke(); }
+      ctx.restore(); }
+    if(e.type==='rainbowArc'){ const RB=['#ff4d4d','#ff9a3a','#ffe14a','#5ee36a','#4fa8ff','#a46bff'], q=Math.min(1,e.t/14), al=e.t>e.life-20?(e.life-e.t)/20:1;
+      ctx.save(); ctx.globalAlpha=0.55*al; ctx.lineWidth=9;
+      for(let k=0;k<RB.length;k++){ ctx.strokeStyle=RB[k]; ctx.beginPath(); ctx.arc(e.x,GROUND,(150-k*9)*S*0.9,Math.PI,Math.PI+Math.PI*q); ctx.stroke(); }
+      ctx.restore(); }
     if(e.type==='pool'){ if(e.victim.state!=='reaction'&&e.t<380) e.t=380; const g=Math.min(1,e.t/90), al=e.t>380?(400-e.t)/20:1;   // blood pool growing under the victim
       ctx.globalAlpha=al*0.85; ctx.fillStyle='#8e0f16'; ctx.beginPath(); ctx.ellipse(e.x,GROUND+3*S,(40+80*g)*S,(4+5*g)*S,0,0,7); ctx.fill();
       ctx.fillStyle='#b3121b'; ctx.beginPath(); ctx.ellipse(e.x-10*S,GROUND+2*S,(25+50*g)*S,(2+3*g)*S,0,0,7); ctx.fill(); ctx.globalAlpha=1; }
