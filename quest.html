@@ -449,12 +449,12 @@ const HERO_DEF={
     desc:'Owczarek olsztyński. Największe obrażenia, krwawienie.'},
   jowita:{name:'JOWITA',cls:'UNICORN',col:'#ffb3f0',
     look:{shirt:'#17211a',shirt2:'#1a231c',pants:'#141416',skin:'#f0c9b0',hair:'#241a18',trim:'#3f7a48',shoes:'#111113',glasses:true,sweater:true,choker:true,hairStyle:'long',width:1.15,height:0.98},
-    base:{hp:104,mp:58,atk:8,mag:16,def:6,spd:9.5,crit:6}, sk:['atk_j','rainbow','charge','glitter'], fin:'fin_j',
-    desc:'Tęczowa magia: leczy całą drużynę, oślepia brokatem.'},
+    base:{hp:104,mp:58,atk:8,mag:18,def:6,spd:9.5,crit:8}, sk:['atk_j','charge','storm','plaster'], fin:'fin_j',
+    desc:'Tęczowa czarodziejka. Mocna magia na jednego i na wszystkich, leczy jedną osobę.'},
   piotrek:{name:'PIOTREK',cls:'KIEŁKOMANTA',col:'#9dff8a',
     look:{shirt:'#8b8e96',shirt2:'#7b7e86',pants:'#3f639a',skin:'#f0c2a6',hair:'#3a2b20',trim:'#575a62',shoes:'#2a2a2e',mustache:'#5a3a22',goatee:'#4a3220',hoodie:true,bodyShape:'pear',hairStyle:'buzz',width:1.24,height:1.06},
-    base:{hp:126,mp:52,atk:9,mag:17,def:8,spd:8,crit:5}, sk:['atk_p','cracks','sprout','roots'], fin:'fin_p',
-    desc:'Druid kiełków. Magia obszarowa i tarcze z korzeni.'},
+    base:{hp:126,mp:60,atk:9,mag:16,def:8,spd:8,crit:5}, sk:['atk_p','grove','roots','cracks'], fin:'fin_p',
+    desc:'Druid kiełków. Leczy całą drużynę, daje tarcze z korzeni, osłabia wszystkich wrogów.'},
   daniel:{name:'DANIEL',cls:'LEGIONISTA',col:'#7dffb0',
     look:{shirt:'#d9a27c',shirt2:'#d9a27c',pants:'#8c8468',skin:'#d9a27c',hair:'#2a1a12',trim:'#9c6c4c',shoes:'#2a2620',mustache:'#141012',mustacheStyle:'bushy',vest:true,camo:true,hairStyle:'short',width:0.92,height:1.08},
     base:{hp:138,mp:32,atk:15,mag:4,def:11,spd:11,crit:8}, sk:['atk_d','testudo','pilum','bash'], fin:'fin_d',
@@ -491,16 +491,17 @@ const SK={
   fin_k:{name:'GOOD BOY',fin:1,vis:'fin',anim:'goodboy',tgt:'enemy',dmg:{s:'atk',m:3.0},exec:{th:0.35},selfSt:[{id:'wolf',t:3,v:0.5}],gore:'head',desc:'Przemiana w wilkołaka. Poniżej 35% HP: odgryza głowę.'},
   // JOWITA — UNICORN
   atk_j:{name:'Tęczowy promień',vis:'ranged',tgt:'enemy',dmg:{s:'mag',m:1},col:'rainbow'},
-  rainbow:{name:'Tęczowa kuracja',mp:15,cd:2,vis:'heal',tgt:'allies',heal:{pct:0.14,s:'mag',m:0.85},desc:'Leczy całą drużynę.'},
+  plaster:{name:'Tęczowy plaster',mp:10,cd:1,vis:'heal',tgt:'ally',heal:{pct:0.28,s:'mag',m:1.2},desc:'Mocno leczy jednego sojusznika.'},
+  storm:{name:'Tęczowa burza',mp:13,cd:2,vis:'aoe',tgt:'enemies',dmg:{s:'mag',m:0.8},st:[{id:'blind',t:2,v:0.3,ch:0.45}],col:'rainbow',desc:'Magia w każdego wroga, szansa na oślepienie.'},
   charge:{name:'Szarża jednorożca',mp:11,cd:1,vis:'melee',tgt:'enemy',dmg:{s:'mag',m:1.55,pierce:0.5},st:[{id:'bleed',t:2,v:{s:'mag',m:0.3},ch:0.6}],gore:'horn',desc:'Róg przebija pancerz (50%) i rani.'},
-  glitter:{name:'Brokat w oczy',mp:10,cd:3,vis:'aoe',tgt:'enemies',dmg:{s:'mag',m:0.25},st:[{id:'blind',t:2,v:0.35,ch:0.8}],col:'rainbow',desc:'Wrogowie oślepieni: 35% szans na pudło.'},
   fin_j:{name:'TIT SLAP',fin:1,vis:'fin',anim:'titslap',tgt:'enemies',dmg:{s:'mag',m:1.5},st:[{id:'stun',t:1,ch:0.65,boss:0.3}],gore:'splat',desc:'Tęczowy wsad na wszystkich wrogów, szansa na ogłuszenie.'},
   // PIOTREK — KIEŁKOMANTA
   atk_p:{name:'Ciernisty bicz',vis:'cast',tgt:'enemy',dmg:{s:'mag',m:0.95},col:'#7dff7d'},
-  cracks:{name:'Pęknięcia',mp:13,cd:2,vis:'aoe',tgt:'enemies',dmg:{s:'mag',m:0.72},st:[{id:'stun',t:1,ch:0.18,boss:0}],col:'#7dff7d',desc:'Świecące pęknięcia ranią wszystkich, szansa na unieruchomienie.'},
+  grove:{name:'Kiełkowa kuracja',mp:16,cd:2,vis:'heal',tgt:'allies',heal:{pct:0.13,s:'mag',m:0.85},cleanse:true,desc:'Leczy całą drużynę i zdejmuje truciznę, krwawienie, oparzenia.'},
+  cracks:{name:'Pęknięcia ziemi',mp:12,cd:2,vis:'aoe',tgt:'enemies',dmg:{s:'mag',m:0.45},st:[{id:'weak',t:2,v:0.2,ch:0.85},{id:'stun',t:1,ch:0.18,boss:0}],col:'#7dff7d',desc:'Osłabia wszystkich wrogów (-20% ataku), lekko rani, czasem unieruchamia.'},
   sprout:{name:'Kiełek',mp:9,cd:1,vis:'cast',tgt:'enemy',dmg:{s:'mag',m:1.45},delay:45,col:'#7dff7d',gore:'sprout',desc:'Kiełek wybija wroga w górę: traci czas w kolejce.'},
   roots:{name:'Ściana korzeni',mp:12,cd:3,vis:'buff',tgt:'allies',shield:{s:'mag',m:0.9,add:14,t:2},desc:'Tarcza z korzeni na całą drużynę (2 tury).'},
-  fin_p:{name:'FANG BANG',fin:1,vis:'fin',anim:'fangbang',tgt:'enemies',dmg:{s:'mag',m:1.75},st:[{id:'bleed',t:3,v:{s:'mag',m:0.35},ch:1}],gore:'teeth',desc:'Gigantyczny kiełek i deszcz kłów. Wszyscy krwawią.'},
+  fin_p:{name:'FANG BANG',fin:1,vis:'fin',anim:'fangbang',tgt:'enemies',dmg:{s:'mag',m:1.5},st:[{id:'bleed',t:3,v:{s:'mag',m:0.35},ch:1}],partyHeal:0.15,gore:'teeth',desc:'Gigantyczny kiełek i deszcz kłów: wrogowie krwawią, drużyna odzyskuje 15% HP.'},
   // DANIEL — LEGIONISTA
   atk_d:{name:'Gladius',vis:'melee',tgt:'enemy',dmg:{s:'atk',m:1}},
   testudo:{name:'Testudo',mp:9,cd:3,vis:'buff',tgt:'self',st:[{id:'taunt',t:2},{id:'defUp',t:2,v:0.6}],desc:'Prowokacja (2 tury) i +60% obrony. Wrogowie muszą bić Daniela.'},
@@ -1113,7 +1114,7 @@ const H_POS={daniel:{x:385,y:394},kuba:{x:265,y:398},piotrek:{x:140,y:396},mateu
 const BOSS_ADDS=[{x:600,y:294},{x:600,y:399},{x:530,y:346},{x:670,y:346},{x:540,y:264}];
 const FRONT_COL={1:[{x:600,y:369}],2:[{x:600,y:294},{x:600,y:398}],3:[{x:610,y:280},{x:575,y:340},{x:610,y:398}],4:[{x:620,y:268},{x:580,y:312},{x:620,y:356},{x:580,y:398}]};
 const E_POS=[{x:580,y:394},{x:700,y:398},{x:820,y:396},{x:640,y:294},{x:770,y:292},{x:700,y:292}];
-const ROLE_THREAT={jowita:1.4,mateusz:1.3,kuba:1.2,piotrek:1.15,daniel:0.85};
+const ROLE_THREAT={piotrek:1.45,jowita:1.3,mateusz:1.25,kuba:1.2,daniel:0.85};
 
 function mkHero(id){ const S=heroStats(id), h=G.party[id], p=H_POS[id];
   return {side:'h',id,type:id,name:HERO_DEF[id].name,lvl:h.lvl,maxhp:S.hp,hp:Math.max(0,h.hp),maxmp:S.mp,mp:h.mp,s:{atk:S.atk,mag:S.mag,def:S.def,spd:S.spd,crit:S.crit},
@@ -1238,7 +1239,7 @@ function useSkill(u,skId,t){
   if(u.side==='e'&&sk.tgt==='enemy'&&t) B.focus[t.id||t.type]=(B.focus[t.id||t.type]||0)+1;
   const dm=sk.dmg, hits=dm?(dm.hits||1):0;
   const hitAll=(list,m)=>{ for(const x of list) doDamageHit(u,sk,x,m); };
-  const after=(list)=>{ for(const x of list) applyEffects(u,sk,x); if(sk.selfSt) for(const s of sk.selfSt) addSt(u,s.id,s.t,s.v);
+  const after=(list)=>{ for(const x of list) applyEffects(u,sk,x); if(sk.partyHeal) for(const x of friends(u)) healU(u,x,x.maxhp*sk.partyHeal); if(sk.selfSt) for(const s of sk.selfSt) addSt(u,s.id,s.t,s.v);
     if(sk.summon) summon(u,sk.summon); if(sk.special==='delegate'&&t&&!t.dead){ t.ct=100; t.meter=Math.min(100,t.meter+30); fl(t,'DZIAŁA TERAZ!','#ffd24a'); }
     if(sk.pierceNext&&t){ const others=foes(u).filter(x=>x!==t); if(others.length){ const n=others.sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0]; doDamageHit(u,sk,n,dm.m*sk.pierceNext); } } };
   const vis=sk.anim||sk.vis; let end=30;
@@ -1253,7 +1254,7 @@ function useSkill(u,skId,t){
     at(10,()=>{ fx('wave',{side:u.side,col:sk.col||'#fff',dur:16}); if(!B.instant){ SFX.magic(); shake(5); } if(skId==='cracks') fx('cracks',{x0:u.x,x1:900,dur:30}); if(sk.col==='rainbow') fx('glitter',{dur:30}); });
     at(18,()=>{ if(dm) hitAll(list,dm.m); }); at(19,()=>after(list)); end=34; }
   else if(vis==='heal'||vis==='buff'){ u.act={k:'cast',t0:B.seqT,dur:16,col:vis==='heal'?'rgba(120,255,140,0.7)':'rgba(255,210,90,0.7)'}; const list=targetsOf(u,sk,t);
-    at(12,()=>{ after(list); if(!B.instant){ (vis==='heal'?SFX.heal:SFX.buff)(); } if(skId==='testudo'&&!B.instant) SFX.horn(); for(const x of list) fx('sparkle',{x:x.x,y:x.y-60*K,col:vis==='heal'?'#7dff7d':'#ffd24a'}); if(skId==='roots') for(const x of list) fx('rootsUp',{x:x.x,y:x.y,dur:40}); }); end=28; }
+    at(12,()=>{ after(list); if(!B.instant){ (vis==='heal'?SFX.heal:SFX.buff)(); } if(skId==='testudo'&&!B.instant) SFX.horn(); for(const x of list) fx('sparkle',{x:x.x,y:x.y-60*K,col:vis==='heal'?'#7dff7d':'#ffd24a'}); if(skId==='roots'||skId==='grove') for(const x of list) fx('rootsUp',{x:x.x,y:x.y,dur:40}); }); end=28; }
   else if(vis==='mobbing'){ u.act={k:'melee',t0:B.seqT,tx:t.x,ty:t.y,dur:70,combo:1};
     for(let i=0;i<6;i++) at(9+i*5,()=>doDamageHit(u,sk,t,dm.m));
     at(52,()=>{ doDamageHit(u,sk,t,dm.finalHit); if(!B.instant){ bloodAt(t.x,t.y-40*K,t.y,45,0.4,11,1.6,0.6); SFX.thud(); shake(14); B.photo=40; } });
@@ -1342,7 +1343,7 @@ function aiChoose(u){
 function aiItem(u){ // AUTO: emergency items
   const dead=B.units.filter(x=>x.side==='h'&&x.dead); if(dead.length&&G.cons.eliksir>0&&Math.random()<0.7) return {key:'eliksir',t:dead[0]};
   const low=friends(u).filter(x=>x.hp/x.maxhp<0.3).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];
-  if(low&&G.cons.kawa>0){ const healer=friends(u).some(x=>(x.id==='jowita'&&canUse(x,'rainbow'))||(x.id==='mateusz'&&canUse(x,'premia'))); if(!healer||Math.random()<0.4) return {key:'kawa',t:low}; }
+  if(low&&G.cons.kawa>0){ const healer=friends(u).some(x=>(x.id==='piotrek'&&canUse(x,'grove'))||(x.id==='jowita'&&canUse(x,'plaster'))||(x.id==='mateusz'&&canUse(x,'premia'))); if(!healer||Math.random()<0.4) return {key:'kawa',t:low}; }
   if(u.mp<10&&G.cons.energetyk>0&&Math.random()<0.3) return {key:'energetyk',t:u};
   return null; }
 
@@ -1615,7 +1616,7 @@ function drawBattleOver(){ const c=ctx; B.overT++; if(B.overT<40) return;
     if(r.loot.length) stxt('Przedmioty leżą na ziemi — podejdź, żeby podnieść.',W/2,405,12,'#bbb','center');
     button(W/2-90,450,180,56,'DALEJ',()=>endBattle(),{on:true,size:24}); }
   else { bigText('DRUŻYNA PADŁA',150,60,-0.03,true); stxt('Korpo wygrywa tę rundę. Wracacie do biura, tracicie 25% pieniędzy.',W/2,230,16,'#ddd','center');
-    stxt('Rada: lecz zanim ktoś padnie, Daniel z Testudo przyjmuje ciosy, brokat Jowity oślepia bossa.',W/2,260,13,'#ffd48a','center');
+    stxt('Rada: Piotrek leczy całą drużynę, Daniel z Testudo przyjmuje ciosy, Pęknięcia osłabiają bossa.',W/2,260,13,'#ffd48a','center');
     button(W/2-110,320,220,60,'DO BIURA',()=>endBattle(),{on:true,size:22}); } }
 function battleKey(k){ if(!B) return; if(B.phase==='over'&&(k==='enter'||k===' ')){ endBattle(); return; }
   if(B.phase!=='choose') return; const u=B.cur; const list=[u.basic,...u.sk,u.fin];
